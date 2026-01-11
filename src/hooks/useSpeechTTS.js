@@ -180,14 +180,26 @@ export function useSpeechTTS() {
         const voice = voices.find((v) => v.name === options.voiceName);
         if (voice) {
           utterance.voice = voice;
+          console.log("Using custom voice:", voice.name);
         }
       } else if (selectedVoice && selectedVoice.voice) {
         utterance.voice = selectedVoice.voice;
+        console.log(
+          "Using selected voice:",
+          selectedVoice.voice.name,
+          "Gender:",
+          selectedVoice.gender
+        );
+      } else {
+        console.warn("No voice selected, using default");
       }
 
       // Event: Speech starts
       utterance.onstart = () => {
-        console.log("Speech started");
+        console.log(
+          "Speech started with voice:",
+          utterance.voice?.name || "default"
+        );
         setIsSpeaking(true);
         setCurrentViseme(visemeMap.rest);
       };
@@ -224,7 +236,7 @@ export function useSpeechTTS() {
       // Start speaking
       window.speechSynthesis.speak(utterance);
     },
-    [getCurrentWord]
+    [getCurrentWord, scheduleVisemeSequence, clearVisemeTimeouts, selectedVoice]
   );
 
   /**

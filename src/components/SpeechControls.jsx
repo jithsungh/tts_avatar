@@ -15,9 +15,37 @@ const demoTexts = {
     "Thank you for your time today. We'll be in touch soon. Have a great day!",
 };
 
-export function SpeechControls({ speak, stop, isSpeaking }) {
+// Available avatar models
+const avatarModels = [
+  {
+    id: "female",
+    name: "Female Avatar",
+    path: "/models/3d24d93d-111f-4693-b6a3-6b556f1ae730 (1).glb",
+  },
+  {
+    id: "male",
+    name: "Male Avatar",
+    path: "/models/646d9dcdc8a5f5bddbfac913.glb",
+  },
+];
+
+export function SpeechControls({
+  speak,
+  stop,
+  isSpeaking,
+  availableVoices,
+  selectedVoice,
+  setSelectedVoice,
+  selectedModel,
+  setSelectedModel,
+}) {
   const [customText, setCustomText] = useState("");
   const [selectedDemo, setSelectedDemo] = useState("greeting");
+
+  // Get categorized voices
+  const maleVoices = availableVoices.filter((v) => v.gender === "male");
+  const femaleVoices = availableVoices.filter((v) => v.gender === "female");
+  const otherVoices = availableVoices.filter((v) => v.gender === "unknown");
 
   const handleSpeakDemo = () => {
     const text = demoTexts[selectedDemo];
@@ -32,10 +60,83 @@ export function SpeechControls({ speak, stop, isSpeaking }) {
     }
   };
 
+  const handleVoiceChange = (e) => {
+    const voiceData = availableVoices.find(
+      (v) => v.voice.name === e.target.value
+    );
+    if (voiceData) {
+      setSelectedVoice(voiceData);
+    }
+  };
+
+  const handleModelChange = (e) => {
+    const model = avatarModels.find((m) => m.id === e.target.value);
+    if (model) {
+      setSelectedModel(model);
+    }
+  };
+
   return (
     <div className="speech-controls">
       <div className="controls-panel">
         <h2>🎤 AI Interviewer - Speech Controls</h2>
+
+        {/* Avatar Model Selection */}
+        <div className="control-group">
+          <label>👤 Select Avatar Model:</label>
+          <select
+            value={selectedModel?.id || "female"}
+            onChange={handleModelChange}
+            disabled={isSpeaking}
+          >
+            {avatarModels.map((model) => (
+              <option key={model.id} value={model.id}>
+                {model.name}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        {/* Voice Selection */}
+        <div className="control-group">
+          <label>🎙️ Select Voice:</label>
+          <select
+            value={selectedVoice?.voice.name || ""}
+            onChange={handleVoiceChange}
+            disabled={isSpeaking || availableVoices.length === 0}
+          >
+            {femaleVoices.length > 0 && (
+              <optgroup label="👩 Female Voices">
+                {femaleVoices.map((v) => (
+                  <option key={v.voice.name} value={v.voice.name}>
+                    {v.name} ({v.lang})
+                  </option>
+                ))}
+              </optgroup>
+            )}
+            {maleVoices.length > 0 && (
+              <optgroup label="👨 Male Voices">
+                {maleVoices.map((v) => (
+                  <option key={v.voice.name} value={v.voice.name}>
+                    {v.name} ({v.lang})
+                  </option>
+                ))}
+              </optgroup>
+            )}
+            {otherVoices.length > 0 && (
+              <optgroup label="🔊 Other Voices">
+                {otherVoices.map((v) => (
+                  <option key={v.voice.name} value={v.voice.name}>
+                    {v.name} ({v.lang})
+                  </option>
+                ))}
+              </optgroup>
+            )}
+          </select>
+          {availableVoices.length === 0 && (
+            <small style={{ color: "#666" }}>Loading voices...</small>
+          )}
+        </div>
 
         {/* Demo Text Selection */}
         <div className="control-group">

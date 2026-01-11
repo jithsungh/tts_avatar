@@ -13,12 +13,13 @@ export function Avatar({
   currentViseme,
   isSpeaking,
   headFollow = true,
+  modelPath = "/models/3d24d93d-111f-4693-b6a3-6b556f1ae730 (1).glb",
   ...props
 }) {
   const group = useRef();
 
   // Load 3D model and animations
-  const { nodes, materials } = useGLTF("public/models/3d24d93d-111f-4693-b6a3-6b556f1ae730 (1).glb");
+  const { nodes, materials } = useGLTF(modelPath);
   const { animations: idleAnimation } = useFBX("/animations/Idle.fbx");
 
   idleAnimation[0].name = "Idle";
@@ -27,12 +28,30 @@ export function Avatar({
 
   // Keep avatar in Idle animation always (just lip sync, no body gestures)
   useEffect(() => {
-    const action = actions["Idle"];
-    if (action) {
-      action.reset().fadeIn(0.5).play();
-      return () => action.fadeOut(0.5);
-    }
-  }, [actions]);
+    // Small delay to ensure model is fully loaded before applying animation
+    const timeoutId = setTimeout(() => {
+      const action = actions["Idle"];
+      if (action) {
+        // Stop all actions first
+        Object.values(actions).forEach((a) => a.stop());
+
+        // Reset and play the idle animation with proper weight
+        action.reset();
+        action.setEffectiveTimeScale(1);
+        action.setEffectiveWeight(1);
+        action.fadeIn(0.3);
+        action.play();
+      }
+    }, 100);
+
+    return () => {
+      clearTimeout(timeoutId);
+      const action = actions["Idle"];
+      if (action) {
+        action.fadeOut(0.3);
+      }
+    };
+  }, [actions, modelPath]);
 
   // Real-time viseme morphing with smooth lerp
   useFrame((state) => {
@@ -176,4 +195,6 @@ export function Avatar({
   );
 }
 
-useGLTF.preload("public/models/3d24d93d-111f-4693-b6a3-6b556f1ae730 (1).glb");
+// Preload both models
+useGLTF.preload("/models/3d24d93d-111f-4693-b6a3-6b556f1ae730 (1).glb");
+useGLTF.preload("/models/646d9dcdc8a5f5bddbfac913.glb");
